@@ -264,7 +264,7 @@ function appUrl(location) {
 }
 
 function isChildUrl(url, base) {
-  return url.startsWith(base);
+  return url === base || url.startsWith(base + '/');
 }
 
 function safeGetReferer(req, fallbackUrl) {
