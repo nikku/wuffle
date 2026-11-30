@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
 import Search from 'wuffle/lib/apps/search/Search.js';
+import SearchModule from 'wuffle/lib/apps/search/index.js';
+
+import { bootstrap } from '../../helpers/index.js';
 
 import { LinkTypes } from 'wuffle/lib/links.js';
 
@@ -13,13 +16,8 @@ function createSearch(config = {}) {
     debug() {}
   };
 
-  const store = {
-    getIssueByKey() { return null; },
-    getIssueLinks() { return []; }
-  };
-
-  // @ts-ignore-error mocked logger, store
-  return new Search(config, logger, store);
+  // @ts-ignore-error mocked logger
+  return new Search(config, logger);
 }
 
 
@@ -187,6 +185,126 @@ describe('apps/search - Search', function() {
       // when + then
       expect(filter(linked)).to.be.false;
       expect(filter(unlinked)).to.be.true;
+    });
+
+  });
+
+
+  describe('ref', function() {
+
+    let search, store;
+
+    beforeEach(async function() {
+      const app = await bootstrap({
+        additionalModules: [ SearchModule ]
+      });
+
+      search = await app.get('search');
+      store = await app.get('store');
+
+      await storeIssue({
+        key: 'nikku/public#1',
+        body: ''
+      });
+      await storeIssue({
+        key: 'nikku/public#2',
+        body: 'Closes #1'
+      });
+      await storeIssue({
+        key: 'nikku/public#3',
+        body: ''
+      });
+      await storeIssue({
+        key: 'nikku/secret#1',
+        body: 'Closes nikku/public#1',
+        repository: {
+          private: true
+        }
+      });
+    });
+
+
+    function storeIssue({ key, body, repository = {} }) {
+      const [ name, number ] = key.split('/')[1].split('#');
+
+      return store.updateIssue({
+        id: key,
+        key,
+        number: Number(number),
+        title: key,
+        body,
+        state: 'open',
+        labels: [],
+        assignees: [],
+        pull_request: false,
+        repository: {
+          id: name,
+          name,
+          owner: { login: 'nikku' },
+          ...repository
+        }
+      });
+    }
+
+    /**
+     * Search issues like the board does: access filtered,
+     * with links to inaccessible issues removed.
+     *
+     * @param {string} term
+     * @param {(issue: any) => boolean} [canAccess]
+     */
+    function find(term, canAccess = () => true) {
+      const searchFilter = search.getSearchFilter(term);
+
+      return store.getIssues()
+        .filter(canAccess)
+        .map(issue => ({
+          ...issue,
+          links: store.getIssueLinks(issue).filter(link => canAccess(link.target))
+        }))
+        .filter(searchFilter)
+        .map(issue => issue.key)
+        .sort();
+    }
+
+    const publicOnlyFilter = issue => !issue.repository.private;
+
+
+    it('should find issue and issues linking to it', function() {
+      expect(find('ref:nikku/public#1')).to.eql([
+        'nikku/public#1',
+        'nikku/public#2',
+        'nikku/secret#1'
+      ]);
+    });
+
+
+    it('should find issue and issues it links to', function() {
+      expect(find('ref:nikku/public#2')).to.eql([
+        'nikku/public#1',
+        'nikku/public#2'
+      ]);
+    });
+
+
+    it('should find private issue and its links', function() {
+      expect(find('ref:nikku/secret#1')).to.eql([
+        'nikku/public#1',
+        'nikku/secret#1'
+      ]);
+    });
+
+
+    it('should not reveal links of inaccessible issue', function() {
+      expect(find('ref:nikku/secret#1', publicOnlyFilter)).to.be.empty;
+    });
+
+
+    it('should hide inaccessible linking issues', function() {
+      expect(find('ref:nikku/public#1', publicOnlyFilter)).to.eql([
+        'nikku/public#1',
+        'nikku/public#2'
+      ]);
     });
 
   });
