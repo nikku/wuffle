@@ -1,7 +1,10 @@
-import TreeCache from './TreeCache.js';
+import RefreshCache from './RefreshCache.js';
 
-// 9 days
-const TTL = 1000 * 60 * 60 * 24 * 9;
+// refresh access in the background after 15 minutes
+const STALE_AFTER = 1000 * 60 * 15;
+
+// never serve access information older than 1 hour
+const MAX_AGE = 1000 * 60 * 60;
 
 
 /**
@@ -26,7 +29,10 @@ export default function UserAccess(
     name: 'wuffle:user-access'
   });
 
-  const cache = new TreeCache(TTL);
+  const cache = new RefreshCache({
+    staleAfter: STALE_AFTER,
+    maxAge: MAX_AGE
+  });
 
   function getIssueRepository(issue) {
     const {
@@ -51,13 +57,13 @@ export default function UserAccess(
   }
 
   async function fetchUserRepositories(user) {
-    const installations = await getUserInstallations(user);
+    const installations = await fetchUserInstallations(user);
 
     const repositoriesByInstallation = await Promise.all(
-      installations.map(installation => getUserRepositoriesForInstallation(user, installation))
+      installations.map(installation => fetchUserRepositoriesForInstallation(user, installation))
     );
 
-    return [].concat(...repositoriesByInstallation);
+    return repositoriesByInstallation.flat();
   }
 
   async function fetchUserRepositoriesForInstallation(user, installation) {
@@ -74,30 +80,8 @@ export default function UserAccess(
     );
   }
 
-  function getUserRepositoriesForInstallation(user, installation) {
-
-    return cache.get(`login=${user.login}:installation_repositories=${installation.id}`, () => {
-      return fetchUserRepositoriesForInstallation(user, installation);
-    });
-  }
-
-  function getUserInstallations(user) {
-
-    return cache.get(`login=${user.login}:installations`, () => {
-      return fetchUserInstallations(user);
-    });
-
-  }
-
-  function getUserRepositories(user) {
-
-    return cache.get(`login=${user.login}:repositories`, () => {
-      return fetchUserRepositories(user);
-    });
-  }
-
-  function getUserVisibleRepositoryNames(user) {
-    return getUserRepositories(user).then(repositories => repositories.map(repo => {
+  function fetchUserVisibleRepositoryNames(user) {
+    return fetchUserRepositories(user).then(repositories => repositories.map(repo => {
       return repo.full_name;
     }));
   }
@@ -144,7 +128,7 @@ export default function UserAccess(
 
     log.debug({ login }, 'creating read filter');
 
-    return getUserVisibleRepositoryNames(user).then(repositoryNames => {
+    return fetchUserVisibleRepositoryNames(user).then(repositoryNames => {
 
       log.debug({
         login,
@@ -168,7 +152,7 @@ export default function UserAccess(
       login
     } = user;
 
-    return cache.get(`login=${login}:read_filter`, () => createReadFilter(user));
+    return cache.get(login, () => createReadFilter(user));
   }
 
   function canWrite(user, repoAndOwner) {
@@ -237,56 +221,20 @@ export default function UserAccess(
       }
     } = context.payload;
 
-    cache.invalidate(`login=${login}:*`);
+    cache.remove(login);
   });
 
 
   // https://developer.github.com/v3/activity/events/types/#installationrepositoriesevent
-
-  webhookEvents.on([
-    'installation_repositories.added',
-    'installation_repositories.removed'
-  ], function(context) {
-
-    const {
-      installation: {
-        id: installation_id
-      }
-    } = context.payload;
-
-    const installationMatches = cache.match('login=*:installations');
-
-    for (const match of installationMatches) {
-
-      const {
-        match: [ login ],
-        value: installations
-      } = match;
-
-      const isInstallationMember = installations.find(
-        installation => installation.id === installation_id
-      );
-
-      if (isInstallationMember) {
-        cache.invalidate(`login=${login}:installation_repositories=${installation_id}`);
-        cache.invalidate(`login=${login}:repositories`);
-        cache.invalidate(`login=${login}:read_filter`);
-      }
-    }
-  });
-
-
   // https://developer.github.com/v3/activity/events/types/#installationevent
 
   webhookEvents.on([
     'installation.created',
-    'installation.deleted'
+    'installation.deleted',
+    'installation_repositories.added',
+    'installation_repositories.removed'
   ], function(context) {
-
-    cache.invalidate('login=*:installations');
-    cache.invalidate('login=*:installation_repositories=*');
-    cache.invalidate('login=*:repositories');
-    cache.invalidate('login=*:read_filter');
+    cache.clear();
   });
 
 
@@ -302,11 +250,11 @@ export default function UserAccess(
 
     const login = member?.login;
 
-    cache.invalidate(`login=${login}:installations`);
-    cache.invalidate(`login=${login}:installation_repositories=*`);
-    cache.invalidate(`login=${login}:repositories`);
-    cache.invalidate(`login=${login}:read_filter`);
+    if (login) {
+      cache.remove(login);
+    }
   });
+
 
 }
 
