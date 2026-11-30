@@ -6,6 +6,8 @@ All notable changes to [wuffle](https://github.com/nikku/wuffle) are documented 
 
 _**Note:** Yet to be released changes appear here._
 
+## 0.84.0
+
 * `FEAT`: clear access cache when user leaves organization ([#370](https://github.com/nikku/wuffle/pull/370))
 * `FEAT`: log failed read filter creation ([#370](https://github.com/nikku/wuffle/pull/370))
 * `FIX`: do not reveal private issue links via `ref:` search ([#371](https://github.com/nikku/wuffle/pull/371))
