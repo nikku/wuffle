@@ -10,6 +10,7 @@ _**Note:** Yet to be released changes appear here._
 * `FEAT`: log failed read filter creation ([#370](https://github.com/nikku/wuffle/pull/370))
 * `FIX`: do not reveal private issue links via `ref:` search ([#371](https://github.com/nikku/wuffle/pull/371))
 * `FIX`: refresh cached user access ([#370](https://github.com/nikku/wuffle/pull/370))
+* `FIX`: update issues when repository visibility changes ([#371](https://github.com/nikku/wuffle/pull/371))
 
 ## 0.83.0
 

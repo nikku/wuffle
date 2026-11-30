@@ -200,7 +200,9 @@ export default function EventsSync(webhookEvents, store, logger) {
   // https://docs.github.com/en/free-pro-team@latest/developers/webhooks-and-events/webhook-events-and-payloads#repository
 
   webhookEvents.on([
-    'repository.renamed'
+    'repository.renamed',
+    'repository.privatized',
+    'repository.publicized'
   ], async ({ payload }) => {
 
     const {

@@ -966,6 +966,54 @@ describe('apps/events-sync', function() {
       });
     });
 
+
+    it('repository.privatized', async function() {
+
+      // given
+      await webhookEvents.emit(
+        event('00-issues.opened')
+      );
+
+      // when
+      await webhookEvents.emit(
+        event('35-repository.privatized')
+      );
+
+      // then
+      expectIssue(store, {
+        key: 'nikku/testtest#130',
+        repository: {
+          name: 'testtest',
+          'private': true
+        }
+      });
+    });
+
+
+    it('repository.publicized', async function() {
+
+      // given
+      const opened = event('00-issues.opened');
+
+      opened.payload.repository.private = true;
+
+      await webhookEvents.emit(opened);
+
+      // when
+      await webhookEvents.emit(
+        event('36-repository.publicized')
+      );
+
+      // then
+      expectIssue(store, {
+        key: 'nikku/testtest#130',
+        repository: {
+          name: 'testtest',
+          'private': false
+        }
+      });
+    });
+
   });
 
 });
