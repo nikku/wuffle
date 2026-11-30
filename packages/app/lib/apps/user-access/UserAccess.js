@@ -136,8 +136,14 @@ export default function UserAccess(
       }, 'creating member filter');
 
       return createMemberFilter(repositoryNames);
-    }).finally(() => {
+    }).then(filter => {
       log.info({ login, t: Date.now() - t }, 'created read filter');
+
+      return filter;
+    }, err => {
+      log.warn({ login, t: Date.now() - t, err }, 'failed to create read filter');
+
+      throw err;
     });
 
   }
