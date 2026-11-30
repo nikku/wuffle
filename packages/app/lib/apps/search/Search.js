@@ -27,9 +27,8 @@ const CHILD_LINK_TYPES = {
  *
  * @param {SearchConfig} config
  * @param {import('../../types.js').Logger} logger
- * @param {import('../../store.js').default} store
  */
-export default function Search(config, logger, store) {
+export default function Search(config, logger) {
 
   const log = logger.child({
     name: 'wuffle:search'
@@ -136,19 +135,15 @@ export default function Search(config, logger, store) {
 
     ref: function referenceFilter(text) {
 
-      const issue = store.getIssueByKey(text);
-      const links = issue && store.getIssueLinks(issue);
-
-      const byKey = (links || []).reduce((keyed, link) => {
-        keyed[link.target.key] = true;
-
-        return keyed;
-      }, {});
-
+      // links are bi-directional, so matching an issue's own
+      // (access filtered) links finds everything it is linked to
       return function filterReferenced(issue) {
-        const { key } = issue;
+        const {
+          key,
+          links = []
+        } = issue;
 
-        return key === text || byKey[key];
+        return key === text || links.some(link => link.target.key === text);
       };
     },
 
