@@ -6,6 +6,10 @@ All notable changes to [wuffle](https://github.com/nikku/wuffle) are documented 
 
 _**Note:** Yet to be released changes appear here._
 
+* `FEAT`: clear access cache when user leaves organization ([#370](https://github.com/nikku/wuffle/pull/370))
+* `FEAT`: log failed read filter creation ([#370](https://github.com/nikku/wuffle/pull/370))
+* `FIX`: refresh cached user access ([#370](https://github.com/nikku/wuffle/pull/370))
+
 ## 0.83.0
 
 * `FEAT`: add `column` filter ([#367](https://github.com/nikku/wuffle/pull/367))
