@@ -137,6 +137,17 @@ describe('apps/user-access', function() {
     }
 
 
+    it('should invalidate on <organization.member_removed>', function() {
+      return expectRevokedOn({
+        name: 'organization',
+        payload: {
+          action: 'member_removed',
+          membership: { user: { login: USER.login } }
+        }
+      });
+    });
+
+
     it('should invalidate on <member>', function() {
       return expectRevokedOn({
         name: 'member',
@@ -178,9 +189,10 @@ describe('apps/user-access', function() {
 
       // when
       await webhookEvents.emit({
-        name: 'member',
+        name: 'organization',
         payload: {
-          member: { login: 'other' }
+          action: 'member_removed',
+          membership: { user: { login: 'other' } }
         }
       });
 

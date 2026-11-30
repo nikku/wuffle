@@ -256,6 +256,23 @@ export default function UserAccess(
   });
 
 
+  // https://docs.github.com/en/webhooks/webhook-events-and-payloads#organization
+
+  webhookEvents.on([
+    'organization.member_removed'
+  ], function(context) {
+
+    const {
+      membership
+    } = context.payload;
+
+    const login = membership?.user?.login;
+
+    if (login) {
+      cache.remove(login);
+    }
+  });
+
 }
 
 
