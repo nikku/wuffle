@@ -1,6 +1,6 @@
 {
   "name": "wuffle-board",
-  "version": "0.83.0",
+  "version": "0.85.0",
   "private": true,
   "devDependencies": {
     "@bpmn-io/draggle": "^4.2.1",
