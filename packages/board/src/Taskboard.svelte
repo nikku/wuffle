@@ -510,6 +510,14 @@
         items = _items;
         itemsById = _itemsById;
         cursor = _cursor;
+      }, err => {
+
+        // cursor expired, re-fetch the board
+        if (err.status === 410 && currentFilter === filter) {
+          return fetchCards(currentFilter);
+        }
+
+        throw err;
       })
     );
   }
