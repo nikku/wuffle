@@ -21,6 +21,8 @@ import {
 
 import Columns from '../lib/columns.js';
 
+import { getBaseUrlProblem } from '../lib/base-url.js';
+
 const version = getPackageVersion();
 
 const IS_PROD = isProduction();
@@ -61,20 +63,10 @@ async function validate(log) {
 
   function checkBaseUrl() {
 
-    const baseUrl = process.env.BASE_URL;
+    const problem = getBaseUrlProblem(process.env.BASE_URL);
 
-    if (baseUrl) {
-      if (baseUrl.includes('/board')) {
-        return error('env.BASE_URL must point to the root of the webapp');
-      }
-
-      if (!baseUrl.startsWith('http')) {
-        return error('env.BASE_URL must start with protocol (http/https)');
-      }
-
-      if (baseUrl.endsWith('/')) {
-        return error('env.BASE_URL must not end with trailing slash');
-      }
+    if (problem) {
+      return error(problem);
     }
   }
 
