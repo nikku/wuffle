@@ -6,6 +6,11 @@ All notable changes to [wuffle](https://github.com/nikku/wuffle) are documented 
 
 _**Note:** Yet to be released changes appear here._
 
+## 0.85.0
+
+* `FIX`: make update cursors unique per run ([#378](https://github.com/nikku/wuffle/pull/378))
+* `FIX`: expire stale board updates ([#378](https://github.com/nikku/wuffle/pull/378))
+
 ## 0.84.0
 
 * `FEAT`: clear access cache when user leaves organization ([#370](https://github.com/nikku/wuffle/pull/370))
