@@ -8,6 +8,10 @@ import { Links } from './links.js';
  * @typedef { import('./apps/search/Search.js').FilterFn } FilterFn
  */
 
+const UPDATES_MAX_AGE = 1000 * 60 * 15;
+
+const UPDATES_EXPIRE_INTERVAL = 1000 * 60;
+
 /**
  * The store that holds all board data
  * and makes it accessible.
@@ -48,6 +52,12 @@ export default class Store {
      * @private
      */
     this.ignoreFilter = (issue) => false;
+
+    events.once('wuffle.start', () => {
+      setInterval(() => {
+        this.updates.expire();
+      }, UPDATES_EXPIRE_INTERVAL);
+    });
 
     this.on('updateIssue', async event => {
 
@@ -766,9 +776,14 @@ export default class Store {
   }
 
   getUpdateCursor() {
-    return this.updates.getHead().id;
+    return this.updates.getCursor();
   }
 
+  /**
+   * @param {string} cursor
+   *
+   * @return {any[]|null} updates since cursor or `null` if cursor expired
+   */
   getUpdates(cursor) {
     return this.updates.getSince(cursor);
   }
@@ -953,15 +968,22 @@ class UpdateContext {
 }
 
 
+/**
+ * Recent updates, kept for a limited time to drive
+ * live board updates. Clients holding an expired cursor
+ * must re-fetch the board.
+ */
 class Updates {
 
   constructor() {
 
     // unique per run, so cursors from a previous run are not mistaken
     this.counter = Date.now();
-    this.head = null;
-    this.updateMap = {};
     this.trackedMap = {};
+
+    /**
+     * @type { { id: string, time: number, trackBy: string|null, tombstone?: boolean, update: any }[] }
+     */
     this.list = [];
 
     // dummy update
@@ -972,8 +994,8 @@ class Updates {
     return String(this.counter++);
   }
 
-  getHead() {
-    return this.head;
+  getCursor() {
+    return this.list[this.list.length - 1].id;
   }
 
   add(trackBy, update) {
@@ -983,55 +1005,93 @@ class Updates {
       trackBy = null;
     }
 
-    const head = this.getHead();
-    const id = this.nextID();
+    const time = Date.now();
 
-    const next = {
-      id,
-      next: null,
-      ...update
+    const entry = {
+      id: this.nextID(),
+      time: Infinity,
+      trackBy,
+      update
     };
+
+    // an update ages from the moment it is superseded, keeping
+    // the cursor of clients that are up to date valid on quiet boards
+    if (this.list.length) {
+      this.list[this.list.length - 1].time = time;
+    }
 
     if (trackBy) {
       const existing = this.trackedMap[trackBy];
 
       if (existing) {
         existing.tombstone = true;
+        existing.update = null;
       }
 
-      this.trackedMap[trackBy] = next;
+      this.trackedMap[trackBy] = entry;
     }
 
-    if (head) {
-      head.next = next;
-    }
-
-    this.list.push(next);
-
-    this.updateMap[id] = next;
-
-    this.head = next;
+    this.list.push(entry);
   }
 
+  /**
+   * Drop updates superseded longer than `UPDATES_MAX_AGE` ago.
+   */
+  expire() {
+
+    const list = this.list;
+
+    const now = Date.now();
+
+    let count = 0;
+
+    while (list[count].time < now - UPDATES_MAX_AGE) {
+
+      const { trackBy } = list[count];
+
+      if (trackBy && this.trackedMap[trackBy] === list[count]) {
+        delete this.trackedMap[trackBy];
+      }
+
+      count++;
+    }
+
+    if (count) {
+      list.splice(0, count);
+    }
+  }
+
+  /**
+   * Return updates since the given cursor or `null`,
+   * if the cursor is unknown or expired.
+   *
+   * @param {string} id
+   *
+   * @return {any[]|null}
+   */
   getSince(id) {
 
-    let update = (this.updateMap[id] || this.list[0]).next;
+    const list = this.list;
+
+    const index = Number(id) - Number(list[0].id);
+
+    if (list[index]?.id !== id) {
+      return null;
+    }
 
     const updates = [];
 
-    while (update) {
+    for (let i = index + 1; i < list.length; i++) {
 
       const {
-        next,
+        id,
         tombstone,
-        ...actualUpdate
-      } = update;
+        update
+      } = list[i];
 
       if (!tombstone) {
-        updates.push(actualUpdate);
+        updates.push({ id, ...update });
       }
-
-      update = update.next;
     }
 
     return updates;

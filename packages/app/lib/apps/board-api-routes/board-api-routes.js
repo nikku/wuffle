@@ -214,9 +214,16 @@ export default async function BoardApiRoutes(
 
 
   router.get('/wuffle/board/updates', ...middlewares, (req, res) => {
-    const cursor = req.query.cursor;
+    const cursor = /** @type {string|undefined} */ (req.query.cursor);
 
     const updates = cursor ? store.getUpdates(cursor) : [];
+
+    // cursor expired, client must re-fetch the board
+    if (!updates) {
+      res.status(410).json({ error: 'cursor expired' });
+
+      return;
+    }
 
     return filterUpdates(req, updates).then(filteredUpdates => {
       res.type('json').json(filteredUpdates);

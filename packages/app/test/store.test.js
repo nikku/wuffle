@@ -2,6 +2,8 @@ import { expect } from 'chai';
 
 import { merge } from 'min-dash';
 
+import sinon from 'sinon';
+
 import Columns from 'wuffle/lib/columns.js';
 import Events from 'wuffle/lib/events.js';
 import Store from 'wuffle/lib/store.js';
@@ -189,7 +191,7 @@ describe('store', function() {
       // then
       expect(updatedIssues).to.have.length(2);
 
-      expect(store.updates.getSince()).to.have.length(3);
+      expect(getAllUpdates(store)).to.have.length(3);
 
       for (const issue of updatedIssues) {
         expect(issue.id).not.to.eql(issue_no_milestone.id);
@@ -222,7 +224,7 @@ describe('store', function() {
       // then
       expect(updatedIssues).to.have.length(2);
 
-      expect(store.updates.getSince()).to.have.length(3);
+      expect(getAllUpdates(store)).to.have.length(3);
 
       for (const issue of updatedIssues) {
         expect(issue.id).not.to.eql(issue_2.id);
@@ -398,7 +400,7 @@ describe('store', function() {
         await store.updateIssue(createIssue({ state: 'closed' }));
 
         // then
-        expect(store.updates.getSince()).to.have.length(0);
+        expect(getAllUpdates(store)).to.have.length(0);
       });
 
 
@@ -426,7 +428,7 @@ describe('store', function() {
           store.updateIssue({ id: issue3.id, state: 'closed' })
         ]);
 
-        const updates = store.updates.getSince();
+        const updates = getAllUpdates(store);
 
         // then
         const results = updates.map(update => ({
@@ -460,6 +462,102 @@ describe('store', function() {
       expect(cursor).to.exist;
 
       expect(store.getUpdates(cursor)).to.be.empty;
+    });
+
+
+    it('should return latest update per issue', async function() {
+
+      // given
+      const store = createStore();
+
+      const cursor = store.getUpdateCursor();
+
+      const issue = await store.updateIssue(createIssue());
+      const otherIssue = await store.updateIssue(createIssue());
+
+      // when
+      await store.updateIssue({ ...issue, title: 'updated' });
+
+      // then
+      const updates = store.getUpdates(cursor);
+
+      expect(updates?.map(u => [ u.issue.id, u.issue.title ])).to.eql([
+        [ otherIssue.id, otherIssue.title ],
+        [ issue.id, 'updated' ]
+      ]);
+
+      expect(store.getUpdates(store.getUpdateCursor())).to.be.empty;
+    });
+
+
+    it('should return null for unknown cursor', function() {
+
+      // given
+      const store = createStore();
+
+      // then
+      expect(store.getUpdates('1')).to.be.null;
+      expect(store.getUpdates('foo')).to.be.null;
+      expect(store.getUpdates(store.getUpdateCursor() + '.5')).to.be.null;
+    });
+
+
+    describe('expiry', function() {
+
+      let clock;
+
+      beforeEach(function() {
+        clock = sinon.useFakeTimers({ now: 1000000, toFake: [ 'Date', 'setInterval' ] });
+      });
+
+      afterEach(function() {
+        clock.restore();
+      });
+
+
+      it('should expire superseded updates', async function() {
+
+        // given
+        const store = await createStartedStore();
+
+        const cursor = store.getUpdateCursor();
+
+        const issue = await store.updateIssue(createIssue());
+
+        // when
+        clock.tick(1000 * 60 * 14);
+
+        // then
+        expect(store.getUpdates(cursor)?.map(u => u.issue.id)).to.eql([ issue.id ]);
+
+        // and when
+        clock.tick(1000 * 60 * 2);
+
+        // then
+        expect(store.getUpdates(cursor)).to.be.null;
+        expect(store.getUpdates(store.getUpdateCursor())).to.be.empty;
+        expect(store.updates.list).to.have.length(1);
+      });
+
+
+      it('should keep head cursor valid on quiet board', async function() {
+
+        // given
+        const store = await createStartedStore();
+
+        await store.updateIssue(createIssue());
+
+        const cursor = store.getUpdateCursor();
+
+        // when
+        clock.tick(1000 * 60 * 60);
+
+        const issue = await store.updateIssue(createIssue());
+
+        // then
+        expect(store.getUpdates(cursor)?.map(u => u.issue.id)).to.eql([ issue.id ]);
+      });
+
     });
 
   });
@@ -507,7 +605,7 @@ describe('store', function() {
         }));
 
         // then
-        const updates = store.updates.getSince();
+        const updates = getAllUpdates(store);
 
         expect(updates).to.have.length(3);
 
@@ -1120,6 +1218,18 @@ const defaultColumnConfig = [
   { name: 'Needs Review', label: 'needs review', sorting: true },
   { name: 'Done', label: null, closed: true }
 ];
+
+function getAllUpdates(store) {
+  return store.getUpdates(store.updates.list[0].id);
+}
+
+async function createStartedStore() {
+  const store = createStore();
+
+  await store.events.emit('wuffle.start');
+
+  return store;
+}
 
 function createStore(columnConfig = defaultColumnConfig) {
 
