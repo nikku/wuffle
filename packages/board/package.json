@@ -11,7 +11,7 @@
     "bootstrap": "^5.3.8",
     "eslint-plugin-svelte": "^3.24.1",
     "min-dash": "^5.1.0",
-    "npm-run-all2": "^9.0.4",
+    "npm-run-all2": "^9.1.0",
     "octicons": "^8.5.0",
     "postcss": "^8.5.32",
     "rollup": "^4.68.0",
