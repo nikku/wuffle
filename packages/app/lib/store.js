@@ -957,7 +957,8 @@ class Updates {
 
   constructor() {
 
-    this.counter = 7841316;
+    // unique per run, so cursors from a previous run are not mistaken
+    this.counter = Date.now();
     this.head = null;
     this.updateMap = {};
     this.trackedMap = {};
