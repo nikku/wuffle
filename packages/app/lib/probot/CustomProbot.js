@@ -125,7 +125,7 @@ export function isSetup(env = process.env) {
   return !!(env.APP_ID && (env.PRIVATE_KEY || env.PRIVATE_KEY_PATH));
 }
 
-export function validateSetup() {
+export function validateAppManifest() {
 
   const pkg = JSON.parse(
     fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
