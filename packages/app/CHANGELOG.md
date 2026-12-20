@@ -6,6 +6,10 @@ All notable changes to [wuffle](https://github.com/nikku/wuffle) are documented 
 
 _**Note:** Yet to be released changes appear here._
 
+## 0.86.0
+
+* `FEAT`: publish versioned docker images ([#382](https://github.com/nikku/wuffle/pull/382))
+
 ## 0.85.1
 
 * `FIX`: support baseurl with `board` in sub-domain ([#154](https://github.com/nikku/wuffle/issues/154), [#381](https://github.com/nikku/wuffle/pull/381))
