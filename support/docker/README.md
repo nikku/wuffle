@@ -6,6 +6,8 @@ Run the board via our pre-built [Docker image](https://hub.docker.com/r/nrehwald
 docker run -p 3000:3000 -e APP_ID=YOUR_APP_ID -e ... nrehwaldt/wuffle:latest
 ```
 
+Use a release version tag to pin your deployment, or `latest` for the latest release.
+
 
 ## Roll Your Own
 

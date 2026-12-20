@@ -21,16 +21,18 @@ jobs:
       with:
         username: ${{ secrets.DOCKER_USERNAME }}
         password: ${{ secrets.DOCKER_PASSWORD }}
-    - name: Set publish tag
+    - name: Set publish tags
+      env:
+        IMAGE: ${{ secrets.DOCKER_USERNAME }}/wuffle
       run: |
-        if [[ '${{ github.ref }}' = refs/tags/v* ]]; then
-          PUBLISH_TAG=latest
+        if [[ "$GITHUB_REF" = refs/tags/v* ]]; then
+          PUBLISH_TAGS="$IMAGE:latest,$IMAGE:${GITHUB_REF_NAME#v}"
         else
-          PUBLISH_TAG=next
+          PUBLISH_TAGS="$IMAGE:next"
         fi
 
-        echo "Using tag $PUBLISH_TAG"
-        echo "PUBLISH_TAG=$PUBLISH_TAG" >> $GITHUB_ENV
+        echo "Using tags $PUBLISH_TAGS"
+        echo "PUBLISH_TAGS=$PUBLISH_TAGS" >> "$GITHUB_ENV"
     - name: Build and push
       id: docker_build
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -38,6 +40,6 @@ jobs:
         context: ./
         file: ./support/docker/Dockerfile
         push: true
-        tags:  ${{ secrets.DOCKER_USERNAME }}/wuffle:${{ env.PUBLISH_TAG }}
+        tags: ${{ env.PUBLISH_TAGS }}
     - name: Image digest
       run: echo ${{ steps.docker_build.outputs.digest }}
