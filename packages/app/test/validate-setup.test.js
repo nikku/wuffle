@@ -143,6 +143,13 @@ describe('setup validation', function() {
 
   describe('base URL', function() {
 
+    it('should accept a hostname starting with board', async function() {
+      const problems = await validate({ BASE_URL: 'https://board.example.com' });
+
+      expect(problems).to.eql([]);
+    });
+
+
     it('should accept a local address with a port', async function() {
       const problems = await validate({ BASE_URL: 'http://localhost:3000' });
 
@@ -189,6 +196,15 @@ describe('setup validation', function() {
 
       expect(problems).to.eql([
         { type: 'ERROR', message: 'env.BASE_URL must start with protocol (http/https)' }
+      ]);
+    });
+
+
+    it('should reject a malformed URL', async function() {
+      const problems = await validate({ BASE_URL: 'http://' });
+
+      expect(problems).to.eql([
+        { type: 'ERROR', message: 'env.BASE_URL must be a valid URL' }
       ]);
     });
 

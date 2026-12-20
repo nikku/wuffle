@@ -71,12 +71,21 @@ export default async function validateSetup({
       return;
     }
 
-    if (baseUrl.includes('/board')) {
-      return error('env.BASE_URL must point to the root of the webapp');
-    }
-
     if (!baseUrl.startsWith('http')) {
       return error('env.BASE_URL must start with protocol (http/https)');
+    }
+
+    let url;
+
+    try {
+      url = new URL(baseUrl);
+    } catch {
+      return error('env.BASE_URL must be a valid URL');
+    }
+
+    // Reject the board route, not a hostname containing "board".
+    if (url.pathname.replace(/\/+$/, '').endsWith('/board')) {
+      return error('env.BASE_URL must point to the root of the webapp');
     }
 
     if (baseUrl.endsWith('/')) {
