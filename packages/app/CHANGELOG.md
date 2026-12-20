@@ -8,7 +8,7 @@ _**Note:** Yet to be released changes appear here._
 
 ## 0.85.1
 
-* `FIX`: support baseurl with `boards` sub-domain ([#154](https://github.com/nikku/wuffle/issues/154), [#381](https://github.com/nikku/wuffle/pull/381))
+* `FIX`: support baseurl with `board` in sub-domain ([#154](https://github.com/nikku/wuffle/issues/154), [#381](https://github.com/nikku/wuffle/pull/381))
 
 ## 0.85.0
 
