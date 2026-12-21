@@ -19,6 +19,8 @@ The board supports the following filters:
 | `column` | Filter by board column | `column:Inbox`, `column:"Needs Review"` |
 | `ref` | Filter for a card and the cards [linked](./ISSUE_LINKS.md) to it | `ref:nikku/wuffle#1` |
 
+The board applies its configured default filter when the search is empty. A custom search replaces it: use `@defaultFilter is:unassigned` to keep the default and narrow the results, or `!@defaultFilter` to show cards the default excludes.
+
 ### Using Boolean Operations
 
 Per default, filters get chained together by the board with _and_ semantics. To change this use the operators `AND`, `OR`, and `NOT` to combine search terms.

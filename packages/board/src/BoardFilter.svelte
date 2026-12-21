@@ -28,7 +28,8 @@
   });
 
   const macroValues = [
-    { name: '@me', value: '@me ' }
+    { name: '@me', value: '@me ' },
+    { name: '@defaultFilter', value: '@defaultFilter ' }
   ];
 
   const temporalPresets = [
@@ -200,10 +201,9 @@
           value
         } = categoryOption;
 
-        if (name.toLowerCase().includes(search)) {
+        const idx = name.toLowerCase().indexOf(search);
 
-          const idx = name.indexOf(search);
-
+        if (idx !== -1) {
           const hint = {
             name: name,
             parts: [
