@@ -39,6 +39,26 @@ export default function Search(config, logger) {
     defaultFilter = ''
   } = config;
 
+  const defaultFilterTerm = defaultFilter ? parseSearch(defaultFilter) : null;
+
+  if (defaultFilterTerm && referencesDefaultFilter(defaultFilterTerm)) {
+    throw new Error('defaultFilter must not reference @defaultFilter');
+  }
+
+  /** @param {SearchTerm} term */
+  function isDefaultFilterReference(term) {
+    return term.qualifier === 'text' && !term.exact && term.value === '@defaultFilter';
+  }
+
+  /**
+   * @param {SearchTerm} term
+   * @return {boolean}
+   */
+  function referencesDefaultFilter(term) {
+    return isDefaultFilterReference(term) ||
+      (Array.isArray(term.value) && term.value.some(referencesDefaultFilter));
+  }
+
   function filterNoop(issue) {
     return true;
   }
@@ -425,6 +445,10 @@ export default function Search(config, logger) {
       return noopFilter();
     }
 
+    if (isDefaultFilterReference(term)) {
+      return wrap(defaultFilterTerm ? buildTermFn(defaultFilterTerm, user) : filterNoop);
+    }
+
     if (value === '@me') {
       if (!user) {
         return noneFilter();
@@ -464,11 +488,9 @@ export default function Search(config, logger) {
    */
   function getSearchFilter(search, user) {
 
-    if (!search) {
-      search = defaultFilter;
-    }
-
-    const filterFn = buildFilterFn(search, user);
+    const filterFn = search
+      ? buildFilterFn(search, user)
+      : defaultFilterTerm && buildTermFn(defaultFilterTerm, user);
 
     return function(issue) {
       try {

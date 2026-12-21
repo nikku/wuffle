@@ -935,6 +935,52 @@ describe('apps/search - Search', function() {
         expect(filter(closedIssue)).to.be.true;
       });
 
+
+      it('should combine @defaultFilter with user search', function() {
+
+        // given
+        const search = createSearch({ defaultFilter: 'is:open' });
+        const filter = search.getSearchFilter('@defaultFilter is:issue');
+        const openPull = { ...openIssue, pull_request: true };
+
+        // when + then
+        expect(filter(openIssue)).to.be.true;
+        expect(filter(openPull)).to.be.false;
+        expect(filter(closedIssue)).to.be.false;
+      });
+
+
+      it('should negate the entire @defaultFilter', function() {
+
+        // given
+        const search = createSearch({ defaultFilter: 'is:open label:foo' });
+        const filter = search.getSearchFilter('!@defaultFilter');
+        const openFooIssue = { ...openIssue, labels: [ { name: 'foo' } ] };
+
+        // when + then
+        expect(filter(openFooIssue)).to.be.false;
+        expect(filter(openIssue)).to.be.true;
+        expect(filter(closedIssue)).to.be.true;
+      });
+
+
+      it('should reject a self-referencing default filter', function() {
+        expect(() => createSearch({ defaultFilter: 'is:open OR !@defaultFilter' }))
+          .to.throw('defaultFilter must not reference @defaultFilter');
+      });
+
+    });
+
+
+    it('should treat an unconfigured @defaultFilter as unrestricted', function() {
+
+      // given
+      const search = createSearch();
+      const filter = search.getSearchFilter('@defaultFilter is:open');
+
+      // when + then
+      expect(filter(openIssue)).to.be.true;
+      expect(filter(closedIssue)).to.be.false;
     });
   });
 
