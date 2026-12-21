@@ -9,7 +9,7 @@ The board supports the following filters:
 
 | Filter | Description | Example |
 | :--- | :--- | :--- |
-| Text | Filter by issue and body text | `Foo` |
+| Text | Filter by title and body text; `@me` finds mentions of the logged-in user | `Foo`, `@me` |
 | `is` | Filter by a card state | `is:assigned`, `is:open`, ... |
 | `created`, `updated` | Filter card by temporal state | `created:>=2020-09-23`, `updated:@last_week` |
 | `assignee`, `reviewer`, `author`, `commented`, `involves` | Filter for cards that involve a specific user | `involves:nikku`, `author:@me` |

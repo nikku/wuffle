@@ -936,6 +936,25 @@ describe('apps/search - Search', function() {
       });
 
     });
+  });
+
+
+  describe('@me', function() {
+
+    it('should search mentions of the current user', function() {
+
+      // given
+      const user = { login: 'walt', last_checked: 0, access_token: 'token', avatar_url: 'url' };
+      const search = createSearch();
+      const filter = search.getSearchFilter('@me', user);
+
+      const mentioning = createIssue({ body: 'cc @walt' });
+      const notMentioning = createIssue({ body: 'walter' });
+
+      // when + then
+      expect(filter(mentioning)).to.be.true;
+      expect(filter(notMentioning)).to.be.false;
+    });
 
   });
 

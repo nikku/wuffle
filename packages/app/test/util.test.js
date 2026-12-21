@@ -754,6 +754,25 @@ describe('util', function() {
       });
 
 
+      it('@-prefixed text', function() {
+
+        // given
+        const searchString = '@me !@nikku';
+
+        // when
+        const search = parseSearch(searchString);
+
+        // then
+        expect(search).to.eql({
+          qualifier: 'and',
+          value: [
+            { qualifier: 'text', value: '@me', negated: false, exact: false },
+            { qualifier: 'text', value: '@nikku', negated: true, exact: false }
+          ]
+        });
+      });
+
+
       it('escaped / exact', function() {
 
         // given
