@@ -27,6 +27,10 @@
     return { name, value };
   });
 
+  const macroValues = [
+    { name: '@me', value: '@me ' }
+  ];
+
   const temporalPresets = [
     [ 'today', '@today' ],
     [ 'last week', '@last_week' ],
@@ -156,7 +160,7 @@
 
     value = value.substring(searchStart, searchEnd).toLowerCase();
 
-    const match = /^([-!]?)(?:([\w]+)(?:(:)(?:"([\w-]+)"?|([\w-]+))?)?)$/.exec(value);
+    const match = /^([-!]?)(?:(@[\w]*|[\w]+)(?:(:)(?:"([\w-]+)"?|([\w-]+))?)?)$/.exec(value);
 
     if (!match) {
       console.timeEnd('BoardFilter#computeMatch');
@@ -180,10 +184,10 @@
 
     const allHints = [];
 
-    const categories = sep ? [
+    const categories = sep || qualifier.startsWith('@') ? [
       {
         name: 'Values',
-        options: categoryValues[qualifier] || []
+        options: sep ? categoryValues[qualifier] || [] : macroValues
       }
     ] : qualifierCategories;
 

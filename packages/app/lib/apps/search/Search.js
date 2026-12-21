@@ -430,7 +430,7 @@ export default function Search(config, logger) {
         return noneFilter();
       }
 
-      value = user.login;
+      value = qualifier === 'text' ? `@${ user.login }` : user.login;
       exact = true;
     }
 
