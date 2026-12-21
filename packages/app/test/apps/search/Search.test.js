@@ -832,6 +832,7 @@ describe('apps/search - Search', function() {
       expect(filter(issue)).to.be.false;
       expect(filter(anotherAssigneeIssue)).to.be.false;
     });
+
   });
 
 
@@ -982,6 +983,7 @@ describe('apps/search - Search', function() {
       expect(filter(openIssue)).to.be.true;
       expect(filter(closedIssue)).to.be.false;
     });
+
   });
 
 

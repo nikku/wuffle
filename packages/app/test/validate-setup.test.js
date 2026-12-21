@@ -102,8 +102,10 @@ describe('setup validation', function() {
             });
           });
         }
+
       });
     }
+
   });
 
 
@@ -138,6 +140,7 @@ describe('setup validation', function() {
         { type: 'ERROR', message: 'Missing one of env.{PRIVATE_KEY,PRIVATE_KEY_PATH}' }
       ]);
     });
+
   });
 
 
@@ -216,6 +219,7 @@ describe('setup validation', function() {
         { type: 'ERROR', message: 'env.BASE_URL must not end with trailing slash' }
       ]);
     });
+
   });
 
 
@@ -316,6 +320,7 @@ describe('setup validation', function() {
         expect(err.message).to.eql('configuration failed');
       }
     });
+
   });
 
 
@@ -336,6 +341,7 @@ describe('setup validation', function() {
         });
       });
     }
+
   });
 
 
@@ -362,6 +368,7 @@ describe('setup validation', function() {
         });
       });
     }
+
   });
 
 
@@ -378,4 +385,5 @@ describe('setup validation', function() {
       { type: 'ERROR', message: 'env.BASE_URL must point to the root of the webapp' }
     ]);
   });
+
 });

@@ -23,6 +23,7 @@ describe('columns', function() {
         ], 'no column mapped to state DEFAULT or called Inbox');
       });
 
+
       it('missing IN_PROGRESS column', function() {
         expectError([
           { name: 'Inbox', label: null },
