@@ -6,7 +6,9 @@ All notable changes to [wuffle](https://github.com/nikku/wuffle) are documented 
 
 _**Note:** Yet to be released changes appear here._
 
-* `FEAT`: reuse or negate the board's default filter with `@defaultFilter` ([#258](https://github.com/nikku/wuffle/issues/258))
+## 0.87.0
+
+* `FEAT`: reuse or negate the board's default filter with `@defaultFilter` ([#258](https://github.com/nikku/wuffle/issues/258), [#383](https://github.com/nikku/wuffle/pull/383))
 * `FIX`: find mentions of the logged-in user with `@me` ([#383](https://github.com/nikku/wuffle/pull/383))
 
 ## 0.86.0
