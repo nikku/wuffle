@@ -19,7 +19,7 @@ The board supports the following filters:
 | `column` | Filter by board column | `column:Inbox`, `column:"Needs Review"` |
 | `ref` | Filter for a card and the cards [linked](./ISSUE_LINKS.md) to it | `ref:nikku/wuffle#1` |
 
-The board applies its configured default filter when the search is empty. A custom search replaces it: use `@defaultFilter is:unassigned` to keep the default and narrow the results, or `!@defaultFilter` to show cards the default excludes.
+The board may have a default filter configured, which applies when the search is empty. A custom search replaces it. Include `@defaultFilter` to keep the default while narrowing results, e.g. `@defaultFilter is:unassigned`.
 
 ### Using Boolean Operations
 
